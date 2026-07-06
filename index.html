@@ -53,6 +53,23 @@ html,body{height:100%;width:100%;overflow:hidden;background:#021a0e;font-family:
 .rec-val{font-size:9px;color:#86efac}
 .log-btn{background:#031a10;border:0.5px solid #166534;border-radius:6px;padding:8px;text-align:center;font-size:10px;color:#86efac;cursor:pointer;margin-top:auto}
 .log-btn:hover{background:#0f3d22}
+
+/* Sessions view */
+.sess-body{flex:1;display:grid;grid-template-columns:1fr 210px;overflow:hidden;min-height:0}
+.sess-list{padding:12px;overflow-y:auto;border-right:0.5px solid #0f3d22;display:flex;flex-direction:column;gap:0}
+.sess-table{width:100%;border-collapse:collapse}
+.sess-row{border-bottom:0.5px solid #0a2d18;cursor:pointer;transition:background .12s}
+.sess-row:hover{background:#0a2d18}
+.sess-row.selected{background:#0f3d22}
+.sess-row td{padding:9px 6px;vertical-align:middle}
+.sess-id{font-size:10px;color:#22c55e;font-weight:500;white-space:nowrap}
+.sess-patient{font-size:10px;color:#4ade80}
+.sess-date{font-size:9px;color:#4ade80;opacity:.6;margin-top:2px}
+.sess-badge{display:inline-block;background:#031a10;border:0.5px solid #0f3d22;border-radius:4px;padding:2px 6px;font-size:9px;color:#22c55e;white-space:nowrap}
+.sess-detail{padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.sess-empty{font-size:10px;color:#166534;text-align:center;padding:24px 0;opacity:.7}
+.sess-header-row{display:grid;grid-template-columns:60px 1fr 90px 70px;gap:4px;padding:0 6px 6px;border-bottom:0.5px solid #0f3d22;margin-bottom:2px}
+.sess-col-label{font-size:8px;color:#166534;text-transform:uppercase;letter-spacing:.8px}
 </style>
 </head>
 <body>
@@ -62,10 +79,10 @@ html,body{height:100%;width:100%;overflow:hidden;background:#021a0e;font-family:
       <div class="logo-text">VeinView</div>
       <div class="logo-sub">Created by Rafael Geller</div>
     </div>
-    <div class="nav-link active" onclick="setNav(this)"><i class="ti ti-scan"></i>Live scan</div>
-    <div class="nav-link" onclick="setNav(this)"><i class="ti ti-clock-history"></i>Sessions</div>
-    <div class="nav-link" onclick="setNav(this)"><i class="ti ti-school"></i>Training</div>
-    <div class="nav-link" onclick="setNav(this)"><i class="ti ti-settings"></i>Settings</div>
+    <div class="nav-link active" data-view="live" onclick="setNav(this)"><i class="ti ti-scan"></i>Live scan</div>
+    <div class="nav-link" data-view="sessions" onclick="setNav(this)"><i class="ti ti-clock-history"></i>Sessions</div>
+    <div class="nav-link" data-view="training" onclick="setNav(this)"><i class="ti ti-school"></i>Training</div>
+    <div class="nav-link" data-view="settings" onclick="setNav(this)"><i class="ti ti-settings"></i>Settings</div>
     <div class="device-pill">
       <div style="font-size:9px;color:#22c55e"><span class="device-dot"></span>Connected</div>
       <div style="font-size:9px;color:#166534;margin-top:3px">VeinView-A3F2</div>
@@ -75,13 +92,14 @@ html,body{height:100%;width:100%;overflow:hidden;background:#021a0e;font-family:
   <div class="main">
     <div class="topbar">
       <div class="topbar-title" id="page-title">Live scan — Patient #1031</div>
-      <div style="display:flex;gap:6px">
+      <div style="display:flex;gap:6px" id="topbar-actions">
         <div class="tb-btn"><i class="ti ti-camera" style="font-size:11px"></i> Snapshot</div>
         <div class="tb-btn"><i class="ti ti-map-pin" style="font-size:11px"></i> Log site</div>
       </div>
     </div>
 
-    <div class="body">
+    <!-- Live scan view -->
+    <div id="view-live" class="body">
       <div class="center">
         <div class="vein-map">
           <svg viewBox="0 0 360 280" preserveAspectRatio="xMidYMid slice">
@@ -152,20 +170,152 @@ html,body{height:100%;width:100%;overflow:hidden;background:#021a0e;font-family:
         <div class="log-btn">Mark insertion site</div>
       </div>
     </div>
+
+    <!-- Sessions view -->
+    <div id="view-sessions" class="sess-body" style="display:none">
+      <div class="sess-list">
+        <div class="panel-title">Past sessions</div>
+        <div class="sess-header-row">
+          <span class="sess-col-label">ID</span>
+          <span class="sess-col-label">Patient</span>
+          <span class="sess-col-label">Date / Time</span>
+          <span class="sess-col-label">Veins</span>
+        </div>
+        <table class="sess-table" id="sess-table">
+          <tr class="sess-row" onclick="selectSession(this,0)">
+            <td class="sess-id">#S-0041</td>
+            <td><div class="sess-patient">Patient #1031</div><div class="sess-date">Jul 6, 2026 · 14:23</div></td>
+            <td><span class="sess-badge">4 veins · 92%</span></td>
+            <td style="font-size:9px;color:#4ade80;text-align:right">Cephalic</td>
+          </tr>
+          <tr class="sess-row" onclick="selectSession(this,1)">
+            <td class="sess-id">#S-0040</td>
+            <td><div class="sess-patient">Patient #0892</div><div class="sess-date">Jul 6, 2026 · 11:07</div></td>
+            <td><span class="sess-badge">3 veins · 87%</span></td>
+            <td style="font-size:9px;color:#4ade80;text-align:right">Basilic</td>
+          </tr>
+          <tr class="sess-row" onclick="selectSession(this,2)">
+            <td class="sess-id">#S-0039</td>
+            <td><div class="sess-patient">Patient #1104</div><div class="sess-date">Jul 5, 2026 · 16:54</div></td>
+            <td><span class="sess-badge">5 veins · 95%</span></td>
+            <td style="font-size:9px;color:#4ade80;text-align:right">Cephalic</td>
+          </tr>
+          <tr class="sess-row" onclick="selectSession(this,3)">
+            <td class="sess-id">#S-0038</td>
+            <td><div class="sess-patient">Patient #0771</div><div class="sess-date">Jul 5, 2026 · 09:31</div></td>
+            <td><span class="sess-badge">2 veins · 74%</span></td>
+            <td style="font-size:9px;color:#4ade80;text-align:right">Median antecubital</td>
+          </tr>
+          <tr class="sess-row" onclick="selectSession(this,4)">
+            <td class="sess-id">#S-0037</td>
+            <td><div class="sess-patient">Patient #1209</div><div class="sess-date">Jul 4, 2026 · 13:15</div></td>
+            <td><span class="sess-badge">4 veins · 89%</span></td>
+            <td style="font-size:9px;color:#4ade80;text-align:right">Cephalic</td>
+          </tr>
+          <tr class="sess-row" onclick="selectSession(this,5)">
+            <td class="sess-id">#S-0036</td>
+            <td><div class="sess-patient">Patient #0558</div><div class="sess-date">Jul 4, 2026 · 08:44</div></td>
+            <td><span class="sess-badge">3 veins · 81%</span></td>
+            <td style="font-size:9px;color:#4ade80;text-align:right">Basilic</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="sess-detail" id="sess-detail">
+        <div class="sess-empty">Select a session<br>to view details</div>
+      </div>
+    </div>
+
+    <!-- Training view (placeholder) -->
+    <div id="view-training" style="display:none;flex:1;align-items:center;justify-content:center;color:#166534;font-size:11px">
+      Training modules — coming soon
+    </div>
+
+    <!-- Settings view (placeholder) -->
+    <div id="view-settings" style="display:none;flex:1;align-items:center;justify-content:center;color:#166534;font-size:11px">
+      Settings — coming soon
+    </div>
   </div>
 </div>
 
 <script>
+const SESSION_DATA = [
+  {id:'#S-0041',patient:'Patient #1031',date:'Jul 6, 2026',time:'14:23',veins:4,conf:'92%',best:'Cephalic',diameter:'2.4 mm',depth:'3.1 mm',catheter:'20G – 22G',site:'Left antecubital'},
+  {id:'#S-0040',patient:'Patient #0892',date:'Jul 6, 2026',time:'11:07',veins:3,conf:'87%',best:'Basilic',diameter:'2.1 mm',depth:'4.0 mm',catheter:'20G – 22G',site:'Right antecubital'},
+  {id:'#S-0039',patient:'Patient #1104',date:'Jul 5, 2026',time:'16:54',veins:5,conf:'95%',best:'Cephalic',diameter:'2.8 mm',depth:'2.7 mm',catheter:'18G – 20G',site:'Left antecubital'},
+  {id:'#S-0038',patient:'Patient #0771',date:'Jul 5, 2026',time:'09:31',veins:2,conf:'74%',best:'Median antecubital',diameter:'1.8 mm',depth:'4.5 mm',catheter:'22G',site:'Right antecubital'},
+  {id:'#S-0037',patient:'Patient #1209',date:'Jul 4, 2026',time:'13:15',veins:4,conf:'89%',best:'Cephalic',diameter:'2.5 mm',depth:'3.0 mm',catheter:'20G – 22G',site:'Left antecubital'},
+  {id:'#S-0036',patient:'Patient #0558',date:'Jul 4, 2026',time:'08:44',veins:3,conf:'81%',best:'Basilic',diameter:'2.2 mm',depth:'3.8 mm',catheter:'20G – 22G',site:'Right antecubital'},
+];
+
+function selectSession(row, idx) {
+  document.querySelectorAll('.sess-row').forEach(r => r.classList.remove('selected'));
+  row.classList.add('selected');
+  const s = SESSION_DATA[idx];
+  document.getElementById('sess-detail').innerHTML = `
+    <div>
+      <div class="panel-title">Session detail</div>
+      <div class="rec-box">
+        <div class="rec-title">${s.id} — ${s.patient}</div>
+        <div class="rec-row"><span class="rec-key">Date</span><span class="rec-val">${s.date}</span></div>
+        <div class="rec-row"><span class="rec-key">Time</span><span class="rec-val">${s.time}</span></div>
+        <div class="rec-row"><span class="rec-key">Site</span><span class="rec-val">${s.site}</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel-title">Best insertion site</div>
+      <div class="rec-box">
+        <div class="rec-title">${s.best} vein</div>
+        <div class="rec-row"><span class="rec-key">Diameter</span><span class="rec-val">${s.diameter}</span></div>
+        <div class="rec-row"><span class="rec-key">Depth</span><span class="rec-val">${s.depth}</span></div>
+        <div class="rec-row"><span class="rec-key">Confidence</span><span class="rec-val">${s.conf}</span></div>
+        <div class="rec-row"><span class="rec-key">Catheter</span><span class="rec-val">${s.catheter}</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel-title">Scan summary</div>
+      <div class="rec-box">
+        <div class="rec-row"><span class="rec-key">Veins detected</span><span class="rec-val">${s.veins}</span></div>
+        <div class="rec-row"><span class="rec-key">Avg confidence</span><span class="rec-val">${s.conf}</span></div>
+        <div class="rec-row"><span class="rec-key">Modality</span><span class="rec-val">850nm NIR</span></div>
+        <div class="rec-row"><span class="rec-key">Processing</span><span class="rec-val">OpenCV CLAHE</span></div>
+      </div>
+    </div>
+    <div class="log-btn" style="margin-top:auto">Export report</div>
+  `;
+}
+
+const PAGE_TITLES = {
+  live: 'Live scan — Patient #1031',
+  sessions: 'Session history',
+  training: 'Training modules',
+  settings: 'Settings'
+};
+
+const TOPBAR_ACTIONS = {
+  live: '<div class="tb-btn"><i class="ti ti-camera" style="font-size:11px"></i> Snapshot</div><div class="tb-btn"><i class="ti ti-map-pin" style="font-size:11px"></i> Log site</div>',
+  sessions: '<div class="tb-btn"><i class="ti ti-file-export" style="font-size:11px"></i> Export all</div>',
+  training: '',
+  settings: ''
+};
+
 function setNav(el) {
   document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
   el.classList.add('active');
-  const labels = {
-    'Live scan': 'Live scan — Patient #1031',
-    'Sessions': 'Session history',
-    'Training': 'Training modules',
-    'Settings': 'Settings'
-  };
-  document.getElementById('page-title').textContent = labels[el.textContent.trim()] || el.textContent.trim();
+
+  const view = el.dataset.view;
+  document.getElementById('page-title').textContent = PAGE_TITLES[view] || view;
+  document.getElementById('topbar-actions').innerHTML = TOPBAR_ACTIONS[view] || '';
+
+  ['live','sessions','training','settings'].forEach(v => {
+    const el = document.getElementById('view-' + v);
+    if (el) el.style.display = 'none';
+  });
+
+  const target = document.getElementById('view-' + view);
+  if (target) {
+    target.style.display = (view === 'live' || view === 'sessions') ? 'grid' : 'flex';
+  }
 }
 </script>
 </body>
