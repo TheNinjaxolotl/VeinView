@@ -225,7 +225,7 @@ select.input{background-image:none}
 .content-inner .h1{font-size:28px}
 
 /* dashboards fill the available width — as many columns as comfortably fit */
-.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;align-items:start}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px;align-items:start}
 .dgrid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .dspan2{grid-column:1 / -1}
 
@@ -263,9 +263,9 @@ select.input{background-image:none}
   .navitem:active{ transform:scale(.99); }
 
   /* content fills the screen: generous cap for large monitors, fluid below */
-  .content-inner{ max-width:1600px; padding:32px clamp(24px, 3.5vw, 56px) 72px; }
-  /* single-column screens read better constrained, even on wide monitors */
-  .content-inner .narrow{ max-width:840px; margin-left:auto; margin-right:auto; }
+  .content-inner{ max-width:2100px; padding:32px clamp(24px, 4vw, 80px) 72px; }
+  /* single-column screens read better constrained, but not tiny on big displays */
+  .content-inner .narrow{ max-width:1040px; margin-left:auto; margin-right:auto; }
   .content-inner .h1{ font-size:26px; letter-spacing:-.025em; }
   /* consistent section rhythm */
   .content-inner .eyebrow{ font-size:11px; letter-spacing:.08em; }
@@ -310,6 +310,21 @@ select.input{background-image:none}
   .content::-webkit-scrollbar{ width:10px; }
   .content::-webkit-scrollbar-thumb{ background:var(--line); border-radius:6px; border:3px solid var(--bg); }
   .content::-webkit-scrollbar-thumb:hover{ background:#C6CDD6; }
+}
+
+/* Large displays (iMac / big monitors): scale the shell up so it feels
+   proportioned to the screen instead of a small app in a big window. */
+@media (min-width: 1600px){
+  .sidebar{ width:288px; padding:26px 18px; }
+  .navitem{ font-size:15px; padding:11px 14px; }
+  .content-inner{ padding-top:40px; }
+  .content-inner .h1{ font-size:30px; }
+  .content-inner .card{ border-radius:18px; }
+  .dgrid{ gap:20px; }
+  .dgrid-3{ gap:16px; }
+}
+@media (min-width: 2000px){
+  .content-inner .dgrid{ grid-template-columns:repeat(auto-fill,minmax(400px,1fr)); }
 }
 
 </style>
